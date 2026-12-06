@@ -1,0 +1,35 @@
+# Publica o repositório no GitHub Pages a cada push na main.
+# Workflow próprio (em vez do build legado por push): o limite flexível de
+# 10 builds/hora do Pages não se aplica, e pushes seguidos cancelam o build
+# anterior e publicam só o estado mais recente. Actions é gratuito para
+# repositórios públicos.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - id: deployment
+        uses: actions/deploy-pages@v4
